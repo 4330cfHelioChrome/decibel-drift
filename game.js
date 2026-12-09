@@ -1,4 +1,12 @@
 const W=960,H=540,cv=document.getElementById('c'),g=cv.getContext('2d');
+// crisp rendering: backing store matches the displayed size in device pixels
+function fitCanvas(){
+  const r=cv.getBoundingClientRect(),k=Math.max(1,Math.min(3,window.devicePixelRatio||1));
+  const w=Math.round(r.width*k),h=Math.round(r.height*k);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+}
+addEventListener('resize',fitCanvas);
 const SHIP_SPEED=75;            // horizontal px/sec (one map = one screen)
 const START_X=50,END_X=W-30;
 const BAND_TOP=100,BAND_BOT=H-100;
@@ -222,7 +230,7 @@ function update(dt){
 // ---------- draw (simple, flat style) ----------
 function txt(s,x,y,size=24,col='#cfe',al='center',weight=''){g.fillStyle=col;g.font=`${weight} ${size}px system-ui,sans-serif`;g.textAlign=al;g.fillText(s,x,y)}
 function drawBackground(){
-  g.drawImage(bg,0,0);
+  g.fillStyle='#070912';g.fillRect(0,0,W,H);
   const now=performance.now()/1000;
   g.fillStyle='#fff';
   for(const s of stars){
@@ -281,6 +289,7 @@ function drawMeter(){
 }
 function overlay(a){g.fillStyle=`rgba(5,7,15,${a})`;g.fillRect(0,0,W,H)}
 function draw(){
+  fitCanvas();
   drawBackground();
   if(state==='menu'||state==='asking'){
     txt('DECIBEL DRIFT',W/2,190,64,'#fff','center','700');
